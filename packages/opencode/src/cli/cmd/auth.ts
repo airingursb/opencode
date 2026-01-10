@@ -211,6 +211,23 @@ export const AuthListCommand = cmd({
 
       prompts.outro(`${activeEnvVars.length} environment variable` + (activeEnvVars.length === 1 ? "" : "s"))
     }
+
+    // Check for Claude Code Router (CCR) environment variables
+    const ccrBaseUrl = process.env.ANTHROPIC_BASE_URL
+    const ccrAuthToken = process.env.ANTHROPIC_AUTH_TOKEN
+    if (ccrBaseUrl || ccrAuthToken) {
+      UI.empty()
+      prompts.intro("Claude Code Router (CCR)")
+
+      if (ccrBaseUrl) {
+        prompts.log.info(`Base URL ${UI.Style.TEXT_DIM}${ccrBaseUrl}`)
+      }
+      if (ccrAuthToken) {
+        prompts.log.info(`Auth Token ${UI.Style.TEXT_DIM}${ccrAuthToken.substring(0, 10)}...`)
+      }
+
+      prompts.outro("CCR configured for Anthropic provider")
+    }
   },
 })
 
@@ -343,6 +360,22 @@ export const AuthLoginCommand = cmd({
           )
           prompts.outro("Done")
           return
+        }
+
+        if (provider === "anthropic") {
+          // Check if CCR (Claude Code Router) is configured
+          const ccrBaseUrl = process.env.ANTHROPIC_BASE_URL
+          const ccrAuthToken = process.env.ANTHROPIC_AUTH_TOKEN
+          if (ccrBaseUrl || ccrAuthToken) {
+            prompts.log.info(
+              "Claude Code Router (CCR) detected:\n" +
+                (ccrBaseUrl ? `  ANTHROPIC_BASE_URL=${ccrBaseUrl}\n` : "") +
+                (ccrAuthToken ? `  ANTHROPIC_AUTH_TOKEN is set\n` : "") +
+                "\nNo additional authentication needed when using CCR."
+            )
+            prompts.outro("Done")
+            return
+          }
         }
 
         if (provider === "opencode") {

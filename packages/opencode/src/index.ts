@@ -27,6 +27,7 @@ import { EOL } from "os"
 import { WebCommand } from "./cli/cmd/web"
 import { PrCommand } from "./cli/cmd/pr"
 import { SessionCommand } from "./cli/cmd/session"
+import { CCR } from "./ccr"
 
 process.on("unhandledRejection", (e) => {
   Log.Default.error("rejection", {
@@ -75,6 +76,9 @@ const cli = yargs(hideBin(process.argv))
       version: Installation.VERSION,
       args: process.argv.slice(2),
     })
+
+    // Auto-detect and activate Claude Code Router (CCR) if available
+    await CCR.autoActivate()
   })
   .usage("\n" + UI.logo())
   .completion("completion", "generate shell completion script")

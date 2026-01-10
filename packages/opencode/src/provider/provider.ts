@@ -73,6 +73,25 @@ export namespace Provider {
 
   const CUSTOM_LOADERS: Record<string, CustomLoader> = {
     async anthropic() {
+      // Check for Claude Code Router (CCR) environment variables
+      const ccrBaseUrl = Env.get("ANTHROPIC_BASE_URL")
+      const ccrAuthToken = Env.get("ANTHROPIC_AUTH_TOKEN")
+      
+      // If CCR is configured, use it instead of regular auth
+      if (ccrBaseUrl || ccrAuthToken) {
+        return {
+          autoload: true,
+          options: {
+            ...(ccrBaseUrl ? { baseURL: ccrBaseUrl } : {}),
+            ...(ccrAuthToken ? { apiKey: ccrAuthToken } : {}),
+            headers: {
+              "anthropic-beta":
+                "claude-code-20250219,interleaved-thinking-2025-05-14,fine-grained-tool-streaming-2025-05-14",
+            },
+          },
+        }
+      }
+      
       return {
         autoload: false,
         options: {
